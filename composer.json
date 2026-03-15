@@ -3,13 +3,12 @@
   "description": "Paginated, sortable HTML table previews of DKAN datastore data.",
   "type": "drupal-module",
   "license": "GPL-2.0-or-later",
-  "require": {
-    "drupal/core": "^10.2 || ^11"
-  },
+  "require": {},
   "suggest": {
     "getdkan/dkan": "Required for DatabaseDataSource and ResourceIdResolver functionality"
   },
   "require-dev": {
+    "drupal/core": "^10.2 || ^11",
     "phpunit/phpunit": "^9 || ^10",
     "getdkan/mock-chain": "^1"
   },
