@@ -2,8 +2,8 @@
 
 namespace Drupal\datastore_data_preview\DataSource;
 
-use Drupal\common\Storage\Query;
-use Drupal\datastore\DatastoreService;
+use Drupal\dkan_common\Storage\Query;
+use Drupal\dkan_datastore\DatastoreService;
 
 /**
  * Data source that queries datastore tables directly via the database.
@@ -13,7 +13,7 @@ class DatabaseDataSource implements DataSourceInterface {
   /**
    * Constructor.
    *
-   * @param \Drupal\datastore\DatastoreService $datastoreService
+   * @param \Drupal\dkan_datastore\DatastoreService $datastoreService
    *   The DKAN datastore service.
    */
   public function __construct(

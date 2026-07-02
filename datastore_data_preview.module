@@ -5,12 +5,12 @@
  * Hook implementations for the Datastore Data Preview module.
  */
 
-use Drupal\common\DataResource;
 use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Link;
 use Drupal\Core\Url;
+use Drupal\dkan_common\DataResource;
 use Drupal\node\NodeInterface;
 
 /**
@@ -41,7 +41,7 @@ function datastore_data_preview_form_node_data_edit_form_alter(&$form, FormState
     return;
   }
 
-  /** @var \Drupal\common\DatasetInfo $datasetInfo */
+  /** @var \Drupal\dkan_common\DatasetInfo $datasetInfo */
   $datasetInfo = \Drupal::service('dkan.common.dataset_info');
   $info = $datasetInfo->gather($node->uuid());
 
@@ -142,7 +142,7 @@ function datastore_data_preview_node_view(array &$build, EntityInterface $entity
     return;
   }
 
-  /** @var \Drupal\common\DatasetInfo $datasetInfo */
+  /** @var \Drupal\dkan_common\DatasetInfo $datasetInfo */
   $datasetInfo = \Drupal::service('dkan.common.dataset_info');
   $info = $datasetInfo->gather($entity->uuid());
 

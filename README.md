@@ -10,7 +10,7 @@ Paginated, sortable HTML table previews of DKAN datastore resources. Provides a 
 - **Extra field** — registers `data_preview` as a display extra field on the `data` content type, configurable via Manage Display UI
 - **Block plugin** — place and configure preview tables in any block region
 - **Render element** — `#type => 'data_preview'` for use in custom render arrays
-- **Pluggable data sources** — query datastore tables directly (database) or via DKAN's REST API (local or remote)
+- **Pluggable data sources** — query datastore tables directly with `{identifier}__{version}` resource IDs (database) or via DKAN's REST API with distribution UUIDs (local or remote)
 
 ## Requirements
 
@@ -52,7 +52,7 @@ $build['preview'] = [
 ];
 ```
 
-Properties: `#resource_id`, `#data_source` (`database`|`api`), `#data_source_instance` (optional `DataSourceInterface`), `#columns`, `#default_page_size`, `#default_sort`, `#default_sort_direction`, `#conditions`, `#api_base_url`.
+Properties: `#resource_id`, `#data_source` (`database`|`api`), `#data_source_instance` (optional `DataSourceInterface`), `#columns`, `#default_page_size`, `#default_sort`, `#default_sort_direction`, `#conditions`, `#api_base_url`. For `database`, `#resource_id` is `{identifier}__{version}`; for `api`, it is the distribution UUID.
 
 ### Admin Page
 
@@ -94,14 +94,14 @@ All data sources implement `DataSourceInterface::fetchData()` and return a `Data
 ### Resource ID Formats
 
 - **Database source**: `{identifier}__{version}` (hash + version derived from the distribution's download URL)
-- **API source**: distribution UUID
+- **API source**: distribution UUID accepted by DKAN 4's `/api/1/datastore/query/{distributionUuid}` endpoint
 - `ResourceIdResolver` converts between formats
 
 ## Block Configuration
 
 | Field | Type | Description |
 |---|---|---|
-| Resource ID | textfield | `identifier__version` (database) or distribution UUID (API) |
+| Resource ID | textfield | `{identifier}__{version}` for Database source or distribution UUID for API source |
 | Data Source | select | `database` (direct DB) or `api` (HTTP) |
 | API Base URL | url | External DKAN site URL; empty = current site. Only for API source. |
 | Columns | textfield | Comma-separated column machine names; empty = all |

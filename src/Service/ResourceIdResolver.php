@@ -2,8 +2,9 @@
 
 namespace Drupal\datastore_data_preview\Service;
 
-use Drupal\metastore\MetastoreService;
+use Drupal\dkan_metastore\MetastoreService;
 use Drupal\node\NodeInterface;
+use RootedData\RootedJsonData;
 
 /**
  * Resolves distribution identifiers to "identifier__version" resource IDs.
@@ -32,8 +33,7 @@ class ResourceIdResolver {
     }
 
     try {
-      $json = $this->metastore->get('distribution', $resource_id);
-      $metadata = json_decode($json);
+      $metadata = $this->normalizeMetadata($this->metastore->get('distribution', $resource_id));
       $ref = $metadata->data->{'%Ref:downloadURL'}[0]->data ?? NULL;
       if ($ref && !empty($ref->identifier) && !empty($ref->version)) {
         return $ref->identifier . '__' . $ref->version;
@@ -72,6 +72,22 @@ class ResourceIdResolver {
     }
 
     return $ref->identifier . '__' . $ref->version;
+  }
+
+  /**
+   * Normalize DKAN metastore metadata to its root object.
+   */
+  protected function normalizeMetadata(mixed $metadata): ?object {
+    if ($metadata instanceof RootedJsonData) {
+      $metadata = $metadata->{'$'};
+    }
+    if (is_string($metadata)) {
+      return json_decode($metadata);
+    }
+    if (is_array($metadata)) {
+      return json_decode(json_encode($metadata));
+    }
+    return is_object($metadata) ? $metadata : NULL;
   }
 
 }
