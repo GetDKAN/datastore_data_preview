@@ -1,0 +1,3 @@
+# Copilot instructions
+
+Follow the repository instructions in [AGENTS.md](../AGENTS.md).

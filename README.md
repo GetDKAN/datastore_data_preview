@@ -14,8 +14,8 @@ Paginated, sortable HTML table previews of DKAN datastore resources. Provides a 
 
 ## Requirements
 
-- Drupal `^10.2 || ^11`
-- DKAN modules: `common`, `datastore`, `metastore`
+- Drupal `^10.4 || ^11`
+- DKAN 4.x modules: `dkan_common`, `dkan_datastore`, `dkan_metastore`
 
 ## Installation
 
@@ -36,7 +36,7 @@ In the dataset edit form, each tabular distribution shows a "Preview data" link 
 
 ### Block
 
-Place "Datastore Data Preview" via the block layout UI. Configure the resource ID, data source, columns, page size, and sort options in the block settings.
+Place "Data Preview Table" via the block layout UI. Configure the resource ID, data source, columns, page size, and sort options in the block settings.
 
 ### Render Element
 
@@ -56,7 +56,7 @@ Properties: `#resource_id`, `#data_source` (`database`|`api`), `#data_source_ins
 
 ### Admin Page
 
-`/admin/dkan/data-preview/{resource_id}` — requires `administer dkan` permission.
+`/admin/dkan/data-preview/{resource_id}` — accepts either a `{identifier}__{version}` datastore resource ID or a distribution UUID, and requires `administer dkan` permission.
 
 ### Programmatic (Builder Service)
 
@@ -81,7 +81,7 @@ All data sources implement `DataSourceInterface::fetchData()` and return a `Data
 | Service ID | Class | Description |
 |---|---|---|
 | `dkan.data_preview.datasource.database` | `DatabaseDataSource` | Queries datastore DB tables via DKAN's `DatastoreService` |
-| `dkan.data_preview.datasource.api` | `ApiDataSource` | HTTP POST to `/api/1/datastore/query/{id}` (supports external DKAN sites via `setBaseUrl()`) |
+| `dkan.data_preview.datasource.api` | `ApiDataSource` | HTTP POST to DKAN 4's `/api/1/datastore/query/{distributionUuid}` endpoint (supports external DKAN sites via `setBaseUrl()`) |
 | — | `ArrayDataSource` | In-memory array data; instantiate directly, not a service |
 
 ### Services
@@ -95,7 +95,7 @@ All data sources implement `DataSourceInterface::fetchData()` and return a `Data
 
 - **Database source**: `{identifier}__{version}` (hash + version derived from the distribution's download URL)
 - **API source**: distribution UUID accepted by DKAN 4's `/api/1/datastore/query/{distributionUuid}` endpoint
-- `ResourceIdResolver` converts between formats
+- `ResourceIdResolver` resolves distribution UUIDs or distribution nodes to `{identifier}__{version}` for database-backed previews
 
 ## Block Configuration
 
@@ -119,8 +119,9 @@ composer install
 vendor/bin/phpunit
 ```
 
-### Linting
+Run a single test file or method with:
 
 ```bash
-vendor/bin/phpcs --standard=Drupal,DrupalPractice src/
+vendor/bin/phpunit tests/src/Unit/Service/DataPreviewBuilderTest.php
+vendor/bin/phpunit tests/src/Unit/Service/DataPreviewBuilderTest.php --filter testPageSizeSelectValueFromQueryParam
 ```
