@@ -9,6 +9,7 @@
   },
   "require-dev": {
     "drupal/core": "^10.2 || ^11",
+    "getdkan/rooted-json-data": "^1.0",
     "phpunit/phpunit": "^9 || ^10",
     "getdkan/mock-chain": "^1"
   },
@@ -24,7 +25,8 @@
   },
   "config": {
     "allow-plugins": {
-      "drupal/core-composer-scaffold": false
+      "drupal/core-composer-scaffold": false,
+      "symfony/runtime": false
     }
   }
 }

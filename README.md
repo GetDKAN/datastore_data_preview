@@ -10,12 +10,12 @@ Paginated, sortable HTML table previews of DKAN datastore resources. Provides a 
 - **Extra field** — registers `data_preview` as a display extra field on the `data` content type, configurable via Manage Display UI
 - **Block plugin** — place and configure preview tables in any block region
 - **Render element** — `#type => 'data_preview'` for use in custom render arrays
-- **Pluggable data sources** — query datastore tables directly (database) or via DKAN's REST API (local or remote)
+- **Pluggable data sources** — query datastore tables directly with `{identifier}__{version}` resource IDs (database) or via DKAN's REST API with distribution UUIDs (local or remote)
 
 ## Requirements
 
-- Drupal `^10.2 || ^11`
-- DKAN modules: `common`, `datastore`, `metastore`
+- Drupal `^10.4 || ^11`
+- DKAN 4.x modules: `dkan_common`, `dkan_datastore`, `dkan_metastore`
 
 ## Installation
 
@@ -36,7 +36,7 @@ In the dataset edit form, each tabular distribution shows a "Preview data" link 
 
 ### Block
 
-Place "Datastore Data Preview" via the block layout UI. Configure the resource ID, data source, columns, page size, and sort options in the block settings.
+Place "Data Preview Table" via the block layout UI. Configure the resource ID, data source, columns, page size, and sort options in the block settings.
 
 ### Render Element
 
@@ -52,11 +52,11 @@ $build['preview'] = [
 ];
 ```
 
-Properties: `#resource_id`, `#data_source` (`database`|`api`), `#data_source_instance` (optional `DataSourceInterface`), `#columns`, `#default_page_size`, `#default_sort`, `#default_sort_direction`, `#conditions`, `#api_base_url`.
+Properties: `#resource_id`, `#data_source` (`database`|`api`), `#data_source_instance` (optional `DataSourceInterface`), `#columns`, `#default_page_size`, `#default_sort`, `#default_sort_direction`, `#conditions`, `#api_base_url`. For `database`, `#resource_id` is `{identifier}__{version}`; for `api`, it is the distribution UUID.
 
 ### Admin Page
 
-`/admin/dkan/data-preview/{resource_id}` — requires `administer dkan` permission.
+`/admin/dkan/data-preview/{resource_id}` — accepts either a `{identifier}__{version}` datastore resource ID or a distribution UUID, and requires `administer dkan` permission.
 
 ### Programmatic (Builder Service)
 
@@ -81,7 +81,7 @@ All data sources implement `DataSourceInterface::fetchData()` and return a `Data
 | Service ID | Class | Description |
 |---|---|---|
 | `dkan.data_preview.datasource.database` | `DatabaseDataSource` | Queries datastore DB tables via DKAN's `DatastoreService` |
-| `dkan.data_preview.datasource.api` | `ApiDataSource` | HTTP POST to `/api/1/datastore/query/{id}` (supports external DKAN sites via `setBaseUrl()`) |
+| `dkan.data_preview.datasource.api` | `ApiDataSource` | HTTP POST to DKAN 4's `/api/1/datastore/query/{distributionUuid}` endpoint (supports external DKAN sites via `setBaseUrl()`) |
 | — | `ArrayDataSource` | In-memory array data; instantiate directly, not a service |
 
 ### Services
@@ -94,14 +94,14 @@ All data sources implement `DataSourceInterface::fetchData()` and return a `Data
 ### Resource ID Formats
 
 - **Database source**: `{identifier}__{version}` (hash + version derived from the distribution's download URL)
-- **API source**: distribution UUID
-- `ResourceIdResolver` converts between formats
+- **API source**: distribution UUID accepted by DKAN 4's `/api/1/datastore/query/{distributionUuid}` endpoint
+- `ResourceIdResolver` resolves distribution UUIDs or distribution nodes to `{identifier}__{version}` for database-backed previews
 
 ## Block Configuration
 
 | Field | Type | Description |
 |---|---|---|
-| Resource ID | textfield | `identifier__version` (database) or distribution UUID (API) |
+| Resource ID | textfield | `{identifier}__{version}` for Database source or distribution UUID for API source |
 | Data Source | select | `database` (direct DB) or `api` (HTTP) |
 | API Base URL | url | External DKAN site URL; empty = current site. Only for API source. |
 | Columns | textfield | Comma-separated column machine names; empty = all |
@@ -119,8 +119,9 @@ composer install
 vendor/bin/phpunit
 ```
 
-### Linting
+Run a single test file or method with:
 
 ```bash
-vendor/bin/phpcs --standard=Drupal,DrupalPractice src/
+vendor/bin/phpunit tests/src/Unit/Service/DataPreviewBuilderTest.php
+vendor/bin/phpunit tests/src/Unit/Service/DataPreviewBuilderTest.php --filter testPageSizeSelectValueFromQueryParam
 ```

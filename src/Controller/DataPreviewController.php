@@ -4,7 +4,8 @@ namespace Drupal\datastore_data_preview\Controller;
 
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\datastore_data_preview\Service\ResourceIdResolver;
-use Drupal\metastore\MetastoreService;
+use Drupal\dkan_metastore\MetastoreService;
+use RootedData\RootedJsonData;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -70,8 +71,7 @@ class DataPreviewController extends ControllerBase {
     // Try to get a filename from the distribution metadata.
     if (!str_contains($resource_id, '__')) {
       try {
-        $json = $this->metastore->get('distribution', $resource_id);
-        $metadata = json_decode($json);
+        $metadata = $this->normalizeMetadata($this->metastore->get('distribution', $resource_id));
         $title = $metadata->data->title ?? NULL;
         if ($title) {
           return $this->t('Data Preview: @title', ['@title' => $title]);
@@ -96,6 +96,22 @@ class DataPreviewController extends ControllerBase {
    */
   protected function resolveResourceId(string $resource_id): ?string {
     return $this->resourceResolver->resolve($resource_id);
+  }
+
+  /**
+   * Normalize DKAN metastore metadata to its root object.
+   */
+  protected function normalizeMetadata(mixed $metadata): ?object {
+    if ($metadata instanceof RootedJsonData) {
+      $metadata = $metadata->{'$'};
+    }
+    if (is_string($metadata)) {
+      return json_decode($metadata);
+    }
+    if (is_array($metadata)) {
+      return json_decode(json_encode($metadata));
+    }
+    return is_object($metadata) ? $metadata : NULL;
   }
 
 }

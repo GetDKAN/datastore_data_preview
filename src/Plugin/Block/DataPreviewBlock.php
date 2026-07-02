@@ -77,7 +77,7 @@ class DataPreviewBlock extends BlockBase implements ContainerFactoryPluginInterf
     $form['resource_id'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Resource ID'),
-      '#description' => $this->t('For Database source: resource identifier in "hash__version" format. For API source: distribution UUID.'),
+      '#description' => $this->t('For Database source, use the DKAN datastore resource ID in "{identifier}__{version}" format. For API source, use the distribution UUID accepted by /api/1/datastore/query/{distributionUuid}.'),
       '#required' => TRUE,
       '#default_value' => $config['resource_id'],
     ];

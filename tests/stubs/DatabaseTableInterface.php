@@ -1,6 +1,6 @@
 <?php
 
-namespace Drupal\common\Storage;
+namespace Drupal\dkan_common\Storage;
 
 /**
  * Stub for unit tests. Declares methods used by DatabaseDataSource.

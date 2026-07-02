@@ -4,9 +4,10 @@ namespace Drupal\Tests\datastore_data_preview\Unit\Controller;
 
 use Drupal\datastore_data_preview\Controller\DataPreviewController;
 use Drupal\datastore_data_preview\Service\ResourceIdResolver;
-use Drupal\metastore\MetastoreService;
+use Drupal\dkan_metastore\MetastoreService;
 use Drupal\Tests\datastore_data_preview\Traits\StringTranslationStubTrait;
 use PHPUnit\Framework\TestCase;
+use RootedData\RootedJsonData;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -52,7 +53,7 @@ class DataPreviewControllerTest extends TestCase {
     $metastore = $this->createMock(MetastoreService::class);
     $metastore->method('get')
       ->with('distribution', 'some-uuid')
-      ->willReturn(json_encode($metadata));
+      ->willReturn($this->rootedData($metadata));
 
     $controller = $this->createController('abc__v1', $metastore);
     $title = $controller->title('some-uuid');
@@ -72,7 +73,7 @@ class DataPreviewControllerTest extends TestCase {
 
     $metastore = $this->createMock(MetastoreService::class);
     $metastore->method('get')
-      ->willReturn(json_encode($metadata));
+      ->willReturn($this->rootedData($metadata));
 
     $controller = $this->createController('abc__v1', $metastore);
     $title = $controller->title('some-uuid');
@@ -133,6 +134,13 @@ class DataPreviewControllerTest extends TestCase {
     $controller->setStringTranslation($this->getStringTranslationStub());
 
     return $controller;
+  }
+
+  /**
+   * Create a DKAN 4 RootedJsonData object for metastore mocks.
+   */
+  protected function rootedData(object $metadata): RootedJsonData {
+    return new RootedJsonData(json_encode($metadata));
   }
 
 }

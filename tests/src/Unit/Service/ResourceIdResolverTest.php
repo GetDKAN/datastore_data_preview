@@ -3,9 +3,10 @@
 namespace Drupal\Tests\datastore_data_preview\Unit\Service;
 
 use Drupal\datastore_data_preview\Service\ResourceIdResolver;
-use Drupal\metastore\MetastoreService;
+use Drupal\dkan_metastore\MetastoreService;
 use Drupal\node\NodeInterface;
 use PHPUnit\Framework\TestCase;
+use RootedData\RootedJsonData;
 
 /**
  * @coversDefaultClass \Drupal\datastore_data_preview\Service\ResourceIdResolver
@@ -45,7 +46,7 @@ class ResourceIdResolverTest extends TestCase {
     $metastore = $this->createMock(MetastoreService::class);
     $metastore->method('get')
       ->with('distribution', 'some-uuid')
-      ->willReturn(json_encode($metadata));
+      ->willReturn($this->rootedData($metadata));
 
     $resolver = new ResourceIdResolver($metastore);
     $this->assertSame('abc123__ver1', $resolver->resolve('some-uuid'));
@@ -63,7 +64,7 @@ class ResourceIdResolverTest extends TestCase {
 
     $metastore = $this->createMock(MetastoreService::class);
     $metastore->method('get')
-      ->willReturn(json_encode($metadata));
+      ->willReturn($this->rootedData($metadata));
 
     $resolver = new ResourceIdResolver($metastore);
     $this->assertNull($resolver->resolve('some-uuid'));
@@ -149,6 +150,13 @@ class ResourceIdResolverTest extends TestCase {
       ->willReturn($fieldItem);
 
     return $node;
+  }
+
+  /**
+   * Create a DKAN 4 RootedJsonData object for metastore mocks.
+   */
+  protected function rootedData(object $metadata): RootedJsonData {
+    return new RootedJsonData(json_encode($metadata));
   }
 
 }

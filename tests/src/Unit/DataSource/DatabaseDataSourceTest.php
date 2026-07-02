@@ -2,11 +2,11 @@
 
 namespace Drupal\Tests\datastore_data_preview\Unit\DataSource;
 
-use Drupal\common\Storage\DatabaseTableInterface;
-use Drupal\common\Storage\Query;
-use Drupal\datastore\DatastoreService;
 use Drupal\datastore_data_preview\DataSource\DatabaseDataSource;
 use Drupal\datastore_data_preview\DataSource\DataSourceInterface;
+use Drupal\dkan_common\Storage\DatabaseTableInterface;
+use Drupal\dkan_common\Storage\Query;
+use Drupal\dkan_datastore\DatastoreService;
 use MockChain\Chain;
 use MockChain\Sequence;
 use PHPUnit\Framework\TestCase;

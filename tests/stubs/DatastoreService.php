@@ -1,6 +1,6 @@
 <?php
 
-namespace Drupal\datastore;
+namespace Drupal\dkan_datastore;
 
 /**
  * Stub for unit tests. Only declares methods used by DatabaseDataSource.
